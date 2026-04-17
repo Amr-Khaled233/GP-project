@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANNOTATION SYSTEM - AI Object Detection Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.344.0/lucide.min.css">
+</head>
+
+<body>
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <img src="logo.png" alt="ANNOTATION SYSTEM Logo"
+                class="loading-logo-image">
+            <h2>ANNOTATION SYSTEM</h2>
+            <p>Loading your AI-powered annotation platform...</p>
+        </div>
+    </div>
+
+    <div id="auth-container" class="auth-container hidden">
+        <div class="auth-wrapper">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    </div>
+                <h1>ANNOTATION SYSTEM</h1>
+                <p>AI-powered object detection and annotation platform</p>
+            </div>
+
+            <div id="login-form" class="auth-form">
+                <div class="form-header">
+                    <div class="form-icon">
+                        <i data-lucide="log-in"></i>
+                    </div>
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to your account</p>
+                </div>
+
+                <form id="login-form-element">
+                    <div class="form-group">
+                        <label for="login-username">Username</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="login-username" placeholder="Enter your username" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="login-password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+
+                    <div id="login-error" class="error-message hidden"></div>
+
+                    <button type="submit" class="btn btn-primary" id="login-btn">
+                        <span>Sign In</span>
+                        <div class="btn-spinner hidden"></div>
+                    </button>
+                </form>
+
+                <div class="auth-toggle">
+                    <p>Don't have an account? <button type="button" id="show-register">Sign up</button></p>
+                </div>
+            </div>
+
+            <div id="register-form" class="auth-form hidden">
+                <div class="form-header">
+                    <div class="form-icon register">
+                        <i data-lucide="user-plus"></i>
+                    </div>
+                    <h2>Create Account</h2>
+                    <p>Sign up to get started</p>
+                </div>
+
+                <form id="register-form-element">
+                    <div class="form-group">
+                        <label for="register-username">Username *</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="register-username" placeholder="Choose a username" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-password">Password *</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="register-password" placeholder="Create a password" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-email">Email (optional)</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="mail"></i>
+                            <input type="email" id="register-email" placeholder="your.email@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-fullname">Full Name (optional)</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="file-text"></i>
+                            <input type="text" id="register-fullname" placeholder="Your full name">
+                        </div>
+                    </div>
+
+                    <div id="register-error" class="error-message hidden"></div>
+
+                    <button type="submit" class="btn btn-success" id="register-btn">
+                        <span>Create Account</span>
+                        <div class="btn-spinner hidden"></div>
+                    </button>
+                </form>
+
+                <div class="auth-toggle">
+                    <p>Already have an account? <button type="button" id="show-login">Sign in</button></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-container" class="dashboard-container hidden">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    </div>
+                <div class="sidebar-info">
+                    <h1>ANNOTATION SYSTEM</h1>
+                    <p>Welcome, <span id="user-name">User</span></p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="annotate">
+                    <i data-lucide="camera"></i>
+                    <span>Annotate</span>
+                </button>
+                <button class="nav-item" data-tab="history">
+                    <i data-lucide="history"></i>
+                    <span>History</span>
+                </button>
+                <button class="nav-item" data-tab="profile">
+                    <i data-lucide="user"></i>
+                    <span>Profile</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="nav-item logout-btn" id="logout-btn">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <main class="main-content">
+            <div id="annotate-tab" class="tab-content active">
+                <div class="tab-header">
+                    <h2>Object Detection & Annotation</h2>
+                    <p>Upload an image to detect objects and manage annotations</p>
+                </div>
+
+                <div id="error-container" class="error-container hidden">
+                    <div class="error-content">
+                        <i data-lucide="alert-circle"></i>
+                        <div>
+                            <h3>Error</h3>
+                            <p id="error-message"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="upload-section" class="upload-section">
+                    <div class="upload-card">
+                        <div id="upload-area" class="upload-area">
+                            <input type="file" id="image-upload" accept="image/*" hidden>
+                            <div class="upload-content">
+                                <div class="upload-icon">
+                                    <i data-lucide="camera"></i>
+                                </div>
+                                <div class="upload-text">
+                                    <p class="upload-title">Drop your image here, or <button type="button"
+                                            id="browse-btn">browse</button></p>
+                                    <p class="upload-subtitle">Supports JPG, PNG, and other image formats</p>
+                                </div>
+                            </div>
+                            <div id="upload-loading" class="upload-loading hidden">
+                                <div class="upload-spinner"></div>
+                                <p class="upload-loading-title">Processing image...</p>
+                                <p class="upload-loading-subtitle">Running YOLO detection</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="annotation-section" class="annotation-section hidden">
+                    <div class="annotation-grid">
+                        <div class="annotation-main">
+                            <div class="annotation-card">
+                                <div class="annotation-header">
+                                    <h3>Image Annotations</h3>
+                                    <button id="upload-new-btn" class="btn btn-outline">Clear Canvas</button>
+                                </div>
+                                <div class="annotation-canvas-container">
+                                    <div id="annotation-canvas" class="annotation-canvas">
+                                        <img id="annotation-image" class="annotation-image">
+                                        <div id="annotations-overlay" class="annotations-overlay"></div>
+                                        <div id="new-annotation-overlay" class="new-annotation-overlay hidden"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="annotation-sidebar">
+                            <div class="summary-card">
+                                <h3>Detection Summary</h3>
+                                <div class="summary-stats">
+                                    <div class="stat-item">
+                                        <span class="stat-label">Total Objects:</span>
+                                        <span class="stat-value" id="total-objects">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">High Confidence:</span>
+                                        <span class="stat-value high-conf" id="high-conf-objects">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Low Confidence:</span>
+                                        <span class="stat-value low-conf" id="low-conf-objects">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Manual:</span>
+                                        <span class="stat-value manual" id="manual-objects">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="annotations-list-card summary-card">
+                                <h3>Current Annotations</h3>
+                                <div id="current-annotations-list" class="modal-annotation-list">
+                                    <p class="empty-list-message">No annotations yet.</p>
+                                </div>
+                            </div>
+                            <div class="instructions-card">
+                                <h3>Instructions</h3>
+                                <div class="instructions-list">
+                                    <div class="instruction-item">
+                                        <div class="color-indicator blue"></div>
+                                        <p>Blue boxes: High confidence detections (locked)</p>
+                                    </div>
+                                    <div class="instruction-item">
+                                        <div class="color-indicator red"></div>
+                                        <p>Red boxes: Low confidence detections</p>
+                                    </div>
+                                    <div class="instruction-item">
+                                        <div class="color-indicator green"></div>
+                                        <p>Green boxes: Manual annotations</p>
+                                    </div>
+                                    <div class="instruction-item">
+                                        <div class="color-indicator purple"></div>
+                                        <p>Purple boxes: Edited annotations</p>
+                                    </div>
+                                    <div class="instruction-section">
+                                        <p class="instruction-title">How to annotate:</p>
+                                        <ul class="instruction-steps">
+                                            <li>Click and drag to create new annotations</li>
+                                            <li>Hover over boxes to see edit/delete options</li>
+                                            <li>Only low-confidence and manual/edited annotations can be modified</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="history-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2>Annotation History</h2>
+                    <p>View and manage your previously annotated images</p>
+                </div>
+
+                <div id="history-loading" class="loading-center hidden">
+                    <div class="loading-spinner"></div>
+                </div>
+
+                <div id="history-empty" class="empty-state hidden">
+                    <div class="empty-icon">
+                        <i data-lucide="eye"></i>
+                    </div>
+                    <h3>No annotations yet</h3>
+                    <p>Upload and annotate your first image to see it here</p>
+                </div>
+
+                <div id="history-grid" class="history-grid"></div>
+
+                <div id="history-pagination" class="pagination hidden"></div>
+            </div>
+
+            <div id="profile-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2>Profile Settings</h2>
+                    <p>Manage your account information and preferences</p>
+                </div>
+
+                <div id="profile-message" class="success-message hidden"></div>
+                <div id="profile-error" class="error-message hidden"></div>
+
+                <div class="profile-sections">
+                    <div class="profile-card">
+                        <h3>Profile Picture</h3>
+                        <div class="profile-pic-container">
+                            <div id="profile-pic" class="profile-pic">
+                                <i data-lucide="user"></i>
+                            </div>
+                        </div>
+                        <div class="profile-pic-actions">
+                            <label for="profile-pic-upload" class="btn btn-primary">
+                                <i data-lucide="camera"></i>
+                                <span>Upload New Picture</span>
+                            </label>
+                            <input type="file" id="profile-pic-upload" accept="image/*" hidden>
+                            <p class="upload-hint">JPG, PNG up to 10MB</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <div class="profile-card-header">
+                            <h3>Profile Information</h3>
+                            <button id="edit-profile-btn" class="btn btn-outline">Edit</button>
+                        </div>
+
+                        <div id="profile-view" class="profile-view">
+                            <div class="profile-field">
+                                <div class="field-icon">
+                                    <i data-lucide="user"></i>
+                                </div>
+                                <div class="field-content">
+                                    <p class="field-label">Username</p>
+                                    <p class="field-value" id="profile-username">-</p>
+                                </div>
+                            </div>
+                            <div class="profile-field">
+                                <div class="field-icon">
+                                    <i data-lucide="mail"></i>
+                                </div>
+                                <div class="field-content">
+                                    <p class="field-label">Email</p>
+                                    <p class="field-value" id="profile-email">Not provided</p>
+                                </div>
+                            </div>
+                            <div class="profile-field">
+                                <div class="field-icon">
+                                    <i data-lucide="file-text"></i>
+                                </div>
+                                <div class="field-content">
+                                    <p class="field-label">Full Name</p>
+                                    <p class="field-value" id="profile-fullname">Not provided</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="profile-edit-form" class="profile-edit hidden">
+                            <div class="form-group">
+                                <label>Username</label>
+                                <div class="input-wrapper">
+                                    <i data-lucide="user"></i>
+                                    <input type="text" id="edit-username" disabled>
+                                </div>
+                                <p class="field-hint">Username cannot be changed</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Email</label>
+                                <div class="input-wrapper">
+                                    <i data-lucide="mail"></i>
+                                    <input type="email" id="edit-email" placeholder="your.email@example.com">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <div class="input-wrapper">
+                                    <i data-lucide="file-text"></i>
+                                    <input type="text" id="edit-fullname" placeholder="Your full name">
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i data-lucide="save"></i>
+                                    <span>Save Changes</span>
+                                </button>
+                                <button type="button" id="cancel-edit-btn" class="btn btn-outline">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="profile-card">
+                        <div class="profile-card-header">
+                            <h3>Password</h3>
+                            <button id="change-password-btn" class="btn btn-outline">Change Password</button>
+                        </div>
+
+                        <div id="password-view" class="password-view">
+                            <p>••••••••••••</p>
+                        </div>
+
+                        <form id="password-change-form" class="password-change hidden">
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <input type="password" id="current-password" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" id="new-password" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" id="confirm-password" required>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-danger">
+                                    <i data-lucide="key"></i>
+                                    <span>Change Password</span>
+                                </button>
+                                <button type="button" id="cancel-password-btn" class="btn btn-outline">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="image-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Image Details</h3>
+                <button id="close-modal" class="modal-close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <div class="modal-image-container">
+                        <img id="modal-image" class="modal-image">
+                    </div>
+                    <div class="modal-annotations">
+                        <h4>Annotations (<span id="modal-annotation-count">0</span>)</h4>
+                        <div id="modal-annotation-list" class="modal-annotation-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="annotation-input-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h3>Add Annotation</h3>
+                <button id="close-annotation-modal" class="modal-close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="annotation-input-form">
+                    <div class="form-group">
+                        <label for="annotation-label">Label</label>
+                        <input type="text" id="annotation-label" placeholder="Enter label..." required>
+
+
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Add</button>
+                        <button type="button" id="cancel-annotation-btn" class="btn btn-outline">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h3 id="confirmation-modal-title">Confirm Action</h3>
+                <button id="close-confirmation-modal" class="modal-close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="confirmation-content">
+                    <div class="confirmation-icon">
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <p id="confirmation-modal-message"></p>
+                </div>
+                <div class="form-actions confirm-actions">
+                    <button type="button" class="btn btn-danger" id="confirm-action-btn">
+                        <span>Confirm</span>
+                        <div class="btn-spinner hidden"></div>
+                    </button>
+                    <button type="button" id="cancel-action-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+passlib[bcrypt]
+python-multipart
+python-jose[cryptography]
+opencv-python-headless
+ultralytics
+pydantic[email]
+python-dotenv
